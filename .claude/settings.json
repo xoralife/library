@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem -Recurse -Force)",
+      "Bash(Select-Object FullName)",
+      "Bash(python -m pip list)",
+      "Bash(python -c \"from app.main import app; print\\('✓ Application imports successfully'\\); print\\(f'✓ FastAPI app created: {app.title}'\\)\")",
+      "Bash(python -c \"from app.main import app; print\\('Application imports successfully'\\); print\\('FastAPI app created:', app.title\\)\")",
+      "Bash(python -c \"from app.main import app; from app.routers.auth import router; print\\('Auth router imports successfully'\\); endpoints = [route.path for route in router.routes]; print\\(f'Available auth endpoints: {endpoints}'\\)\")",
+      "Bash(python -c \"from app.main import app; from app.routers.auth import router; endpoints = [f'{route.methods} {route.path}' for route in router.routes]; print\\('Auth Endpoints:'\\); [print\\(f'  {e}'\\) for e in sorted\\(set\\(endpoints\\)\\)]\")",
+      "Bash(python -c \"from app.main import app; print\\('Application imported successfully'\\); print\\(f'Total routes: {len\\(app.routes\\)}'\\)\")",
+      "Bash(python -m py_compile app/main.py app/database.py app/routers/auth.py app/routers/books.py app/routers/admin.py app/models/user.py app/models/book.py app/schemas/user.py app/schemas/book.py app/core/config.py app/core/security.py app/core/dependencies.py)",
+      "Bash(python -c ' *)",
+      "Bash(timeout 5 uvicorn app.main:app --reload)",
+      "Bash(python -c \"from app.main import app; from app.services.admin_service import AdminRegistrationService, SecretKeyManager; print\\('✓ All imports successful'\\); print\\('✓ AdminRegistrationService loaded'\\); print\\('✓ SecretKeyManager loaded'\\)\")",
+      "PowerShell(python -c \"from app.main import app; from app.services.admin_service import AdminRegistrationService, SecretKeyManager; print\\('� All imports successful'\\); print\\('� AdminRegistrationService loaded'\\); print\\('� SecretKeyManager loaded'\\); print\\('� Application ready'\\)\")",
+      "PowerShell(python -c \"from app.main import app; from app.services.admin_service import AdminRegistrationService, SecretKeyManager; print\\('[OK] All imports successful'\\); print\\('[OK] AdminRegistrationService loaded'\\); print\\('[OK] SecretKeyManager loaded'\\); print\\('[OK] Application ready'\\)\")",
+      "PowerShell(python -m pytest tests/test_admin_registration.py -v --tb=short 2>&1)",
+      "PowerShell(head -100)",
+      "PowerShell(python -m alembic upgrade head 2>&1)",
+      "PowerShell(python -m pytest tests/test_admin_registration.py::test_admin_registration_success -v)",
+      "PowerShell(python -m pytest tests/test_admin_registration.py::test_admin_registration_success -v 2>&1)"
+    ]
+  }
+}

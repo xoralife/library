@@ -1,0 +1,500 @@
+{
+  "api": {
+    "title": "Library Management System API",
+    "version": "1.0.0",
+    "baseUrl": "http://localhost:8000",
+    "description": "Production-ready REST API for library management",
+    "authentication": "Bearer JWT Token",
+    "tokenExpiration": "60 minutes",
+    
+    "endpoints": {
+      "authentication": {
+        "path": "/auth",
+        "description": "User authentication and profile management",
+        "endpoints": [
+          {
+            "method": "POST",
+            "path": "/auth/create-admin",
+            "name": "Create First Admin",
+            "description": "Create initial admin with secret key (only works once)",
+            "auth": false,
+            "requestBody": {
+              "username": "string (3-100 chars)",
+              "email": "string (email format)",
+              "password": "string (min 8 chars)",
+              "secret_key": "string (from .env ADMIN_SECRET_KEY)"
+            },
+            "responseSuccess": {
+              "id": "integer",
+              "username": "string",
+              "email": "string",
+              "role": "admin",
+              "is_active": true
+            },
+            "statusCode": 201
+          },
+          {
+            "method": "POST",
+            "path": "/auth/login",
+            "name": "Login",
+            "description": "Login with email and password, returns JWT token",
+            "auth": false,
+            "requestBody": {
+              "email": "string",
+              "password": "string"
+            },
+            "responseSuccess": {
+              "access_token": "string (JWT token)",
+              "token_type": "bearer"
+            },
+            "statusCode": 200
+          },
+          {
+            "method": "GET",
+            "path": "/auth/me",
+            "name": "Get Current User",
+            "description": "Get logged-in user's profile",
+            "auth": true,
+            "responseSuccess": {
+              "id": "integer",
+              "username": "string",
+              "email": "string",
+              "role": "admin or librarian",
+              "is_active": true
+            },
+            "statusCode": 200
+          },
+          {
+            "method": "PUT",
+            "path": "/auth/me",
+            "name": "Update Profile",
+            "description": "Update own username, email, or password",
+            "auth": true,
+            "requestBody": {
+              "username": "string (optional)",
+              "email": "string (optional)",
+              "new_password": "string (optional)"
+            },
+            "statusCode": 200
+          }
+        ]
+      },
+
+      "admin": {
+        "path": "/admin",
+        "description": "Admin-only operations",
+        "requiredRole": "admin",
+        "endpoints": [
+          {
+            "method": "POST",
+            "path": "/admin/register",
+            "name": "Register Admin",
+            "description": "Register new admin with secret key",
+            "requestBody": {
+              "username": "string",
+              "email": "string",
+              "password": "string",
+              "admin_secret_key": "string"
+            },
+            "statusCode": 201
+          },
+          {
+            "method": "POST",
+            "path": "/admin/librarians/",
+            "name": "Create Librarian",
+            "description": "Create new librarian account",
+            "requestBody": {
+              "username": "string",
+              "email": "string",
+              "password": "string"
+            },
+            "statusCode": 201
+          },
+          {
+            "method": "GET",
+            "path": "/admin/librarians/",
+            "name": "List Librarians",
+            "description": "Get all librarians with pagination",
+            "queryParams": {
+              "skip": "integer (default 0)",
+              "limit": "integer (default 10, max 100)"
+            },
+            "statusCode": 200
+          },
+          {
+            "method": "GET",
+            "path": "/admin/librarians/{librarian_id}",
+            "name": "Get Librarian",
+            "description": "Get specific librarian details",
+            "statusCode": 200
+          },
+          {
+            "method": "PUT",
+            "path": "/admin/librarians/{librarian_id}",
+            "name": "Update Librarian",
+            "description": "Update librarian information",
+            "statusCode": 200
+          },
+          {
+            "method": "DELETE",
+            "path": "/admin/librarians/{librarian_id}",
+            "name": "Deactivate Librarian",
+            "description": "Deactivate librarian account",
+            "statusCode": 204
+          }
+        ]
+      },
+
+      "books": {
+        "path": "/books",
+        "description": "Book management",
+        "requiredRole": "admin or librarian",
+        "endpoints": [
+          {
+            "method": "POST",
+            "path": "/books/",
+            "name": "Create Book",
+            "description": "Add new book to library",
+            "requestBody": {
+              "title": "string",
+              "author": "string",
+              "isbn": "string (unique)",
+              "publisher": "string",
+              "publication_year": "integer (1000-2100)",
+              "category": "string",
+              "quantity": "integer (>= 0)"
+            },
+            "statusCode": 201
+          },
+          {
+            "method": "GET",
+            "path": "/books/",
+            "name": "List Books",
+            "description": "Get all books with pagination",
+            "queryParams": {
+              "skip": "integer",
+              "limit": "integer",
+              "category": "string (optional)"
+            },
+            "statusCode": 200
+          },
+          {
+            "method": "GET",
+            "path": "/books/{book_id}",
+            "name": "Get Book",
+            "description": "Get book details",
+            "statusCode": 200
+          },
+          {
+            "method": "PUT",
+            "path": "/books/{book_id}",
+            "name": "Update Book",
+            "description": "Update book information",
+            "statusCode": 200
+          },
+          {
+            "method": "DELETE",
+            "path": "/books/{book_id}",
+            "name": "Delete Book",
+            "description": "Delete book from library",
+            "statusCode": 204
+          }
+        ]
+      },
+
+      "students": {
+        "path": "/students",
+        "description": "Student management",
+        "endpoints": [
+          {
+            "method": "POST",
+            "path": "/students/",
+            "name": "Create Student",
+            "description": "Add new student",
+            "requiredRole": "admin or librarian",
+            "requestBody": {
+              "full_name": "string",
+              "roll_number": "string (unique)",
+              "department": "string",
+              "phone_number": "string",
+              "email": "string (unique)"
+            },
+            "statusCode": 201
+          },
+          {
+            "method": "GET",
+            "path": "/students/",
+            "name": "List Students",
+            "description": "Get all students",
+            "requiredRole": "admin or librarian",
+            "queryParams": {
+              "skip": "integer",
+              "limit": "integer",
+              "department": "string (optional)"
+            },
+            "statusCode": 200
+          },
+          {
+            "method": "GET",
+            "path": "/students/me",
+            "name": "Get My Profile",
+            "description": "Get student's own profile",
+            "auth": true,
+            "queryParams": {
+              "student_id": "integer (required)"
+            },
+            "statusCode": 200
+          },
+          {
+            "method": "GET",
+            "path": "/students/{student_id}",
+            "name": "Get Student",
+            "description": "Get student details",
+            "requiredRole": "admin or librarian",
+            "statusCode": 200
+          },
+          {
+            "method": "PUT",
+            "path": "/students/{student_id}",
+            "name": "Update Student",
+            "description": "Update student information",
+            "requiredRole": "admin or librarian",
+            "statusCode": 200
+          },
+          {
+            "method": "DELETE",
+            "path": "/students/{student_id}",
+            "name": "Deactivate Student",
+            "description": "Deactivate student account",
+            "requiredRole": "admin or librarian",
+            "statusCode": 204
+          }
+        ]
+      },
+
+      "borrows": {
+        "path": "/borrows",
+        "description": "Book borrowing and returns",
+        "endpoints": [
+          {
+            "method": "POST",
+            "path": "/borrows/issue",
+            "name": "Issue Book",
+            "description": "Issue book to student",
+            "requiredRole": "admin or librarian",
+            "requestBody": {
+              "student_id": "integer",
+              "book_id": "integer",
+              "due_date_days": "integer (1-365, default 14)"
+            },
+            "responseSuccess": {
+              "id": "integer",
+              "student_id": "integer",
+              "book_id": "integer",
+              "issue_date": "datetime",
+              "due_date": "datetime",
+              "status": "issued"
+            },
+            "statusCode": 201
+          },
+          {
+            "method": "POST",
+            "path": "/borrows/return/{borrow_id}",
+            "name": "Return Book",
+            "description": "Mark book as returned",
+            "requiredRole": "admin or librarian",
+            "statusCode": 200
+          },
+          {
+            "method": "GET",
+            "path": "/borrows/",
+            "name": "List All Borrows",
+            "description": "Get all borrow records",
+            "requiredRole": "admin or librarian",
+            "queryParams": {
+              "skip": "integer",
+              "limit": "integer",
+              "status_filter": "issued or returned or overdue (optional)"
+            },
+            "statusCode": 200
+          },
+          {
+            "method": "GET",
+            "path": "/borrows/{borrow_id}",
+            "name": "Get Borrow Details",
+            "description": "Get specific borrow record",
+            "requiredRole": "admin or librarian",
+            "statusCode": 200
+          },
+          {
+            "method": "GET",
+            "path": "/borrows/student/{student_id}/active",
+            "name": "Get Student's Active Books",
+            "description": "Get books currently borrowed by student",
+            "requiredRole": "admin or librarian",
+            "statusCode": 200
+          },
+          {
+            "method": "GET",
+            "path": "/borrows/student/{student_id}/history",
+            "name": "Get Student's Borrow History",
+            "description": "Get complete borrow history for student",
+            "requiredRole": "admin or librarian",
+            "queryParams": {
+              "skip": "integer",
+              "limit": "integer"
+            },
+            "statusCode": 200
+          },
+          {
+            "method": "GET",
+            "path": "/borrows/my-borrows/active",
+            "name": "Get My Active Books",
+            "description": "Get student's own active borrows",
+            "auth": true,
+            "queryParams": {
+              "student_id": "integer (required)"
+            },
+            "statusCode": 200
+          },
+          {
+            "method": "GET",
+            "path": "/borrows/my-borrows/history",
+            "name": "Get My Borrow History",
+            "description": "Get student's own borrow history",
+            "auth": true,
+            "queryParams": {
+              "student_id": "integer (required)",
+              "skip": "integer",
+              "limit": "integer"
+            },
+            "statusCode": 200
+          }
+        ]
+      },
+
+      "permissions": {
+        "path": "/permissions",
+        "description": "View role-based permissions",
+        "endpoints": [
+          {
+            "method": "GET",
+            "path": "/permissions/student/{student_id}",
+            "name": "Get Student Permissions",
+            "description": "View what a student can do",
+            "statusCode": 200
+          },
+          {
+            "method": "GET",
+            "path": "/permissions/admin",
+            "name": "Get Admin Permissions",
+            "description": "View admin permissions",
+            "requiredRole": "admin",
+            "statusCode": 200
+          },
+          {
+            "method": "GET",
+            "path": "/permissions/librarian",
+            "name": "Get Librarian Permissions",
+            "description": "View librarian permissions",
+            "requiredRole": "librarian",
+            "statusCode": 200
+          }
+        ]
+      }
+    },
+
+    "dataModels": {
+      "User": {
+        "id": "integer",
+        "username": "string (unique)",
+        "email": "string (unique)",
+        "hashed_password": "string",
+        "role": "enum: admin, librarian",
+        "is_active": "boolean",
+        "created_at": "datetime",
+        "updated_at": "datetime"
+      },
+      "Student": {
+        "id": "integer",
+        "full_name": "string",
+        "roll_number": "string (unique)",
+        "department": "string",
+        "phone_number": "string",
+        "email": "string (unique)",
+        "is_active": "integer (1=active, 0=inactive)",
+        "created_at": "datetime",
+        "updated_at": "datetime"
+      },
+      "Book": {
+        "id": "integer",
+        "title": "string",
+        "author": "string",
+        "isbn": "string (unique)",
+        "publisher": "string",
+        "publication_year": "integer",
+        "category": "string",
+        "quantity": "integer",
+        "created_by": "integer (user_id)",
+        "created_at": "datetime",
+        "updated_at": "datetime"
+      },
+      "BookBorrow": {
+        "id": "integer",
+        "student_id": "integer",
+        "book_id": "integer",
+        "issued_by": "integer (user_id)",
+        "issue_date": "datetime",
+        "due_date": "datetime",
+        "return_date": "datetime (nullable)",
+        "status": "enum: issued, returned, overdue",
+        "created_at": "datetime",
+        "updated_at": "datetime"
+      }
+    },
+
+    "errorCodes": {
+      "400": "Bad Request - Invalid input",
+      "401": "Unauthorized - Missing/invalid token",
+      "403": "Forbidden - Insufficient permissions",
+      "404": "Not Found - Resource not found",
+      "409": "Conflict - Duplicate resource (email, ISBN, roll_number)",
+      "422": "Unprocessable Entity - Validation error",
+      "500": "Internal Server Error - Server issue (logged, doesn't crash)"
+    },
+
+    "roles": {
+      "admin": {
+        "canCreate": ["admin", "librarian", "student", "book"],
+        "canView": ["all"],
+        "canEdit": ["all"],
+        "canDelete": ["librarian", "student", "book"]
+      },
+      "librarian": {
+        "canCreate": ["student", "book"],
+        "canView": ["student", "book", "borrow_records"],
+        "canEdit": ["student", "book"],
+        "canDelete": []
+      },
+      "student": {
+        "canView": ["own_profile", "own_borrows", "book_catalog"],
+        "canEdit": ["own_profile"]
+      }
+    },
+
+    "features": [
+      "JWT Authentication (60-min tokens)",
+      "Role-Based Access Control",
+      "Admin creation via secret key",
+      "Student management",
+      "Book inventory tracking",
+      "Book borrowing and returns",
+      "Overdue book tracking",
+      "Complete audit trail",
+      "Error handling (no crashes)",
+      "CORS support",
+      "Input validation",
+      "Unique constraints (ISBN, email, roll_number)"
+    ]
+  }
+}
